@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>電験三種 対策アプリ — モックアップ</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --surface2: #22263a;
+    --accent: #4f8ef7;
+    --accent2: #7dd4a8;
+    --warn: #f7c94f;
+    --danger: #f76f6f;
+    --text: #e8eaf2;
+    --muted: #7a7f99;
+    --border: rgba(255,255,255,0.07);
+    --radius: 16px;
+    --radius-sm: 10px;
+  }
+
+  body {
+    background: var(--bg);
+    font-family: 'Noto Sans JP', sans-serif;
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+  }
+
+  /* スマホフレーム */
+  .phone-frame {
+    width: 375px;
+    min-height: 700px;
+    background: var(--surface);
+    border-radius: 36px;
+    border: 1.5px solid rgba(255,255,255,0.1);
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 40px 80px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.04);
+  }
+
+  /* ステータスバー */
+  .statusbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 24px 8px;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  /* ヘッダー */
+  .app-header {
+    padding: 4px 20px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .app-header .title {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+  }
+  .app-header .subtitle {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .streak-badge {
+    background: linear-gradient(135deg, #f7c94f22, #f7a94f22);
+    border: 1px solid #f7c94f44;
+    border-radius: 20px;
+    padding: 6px 12px;
+    font-size: 12px;
+    color: var(--warn);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  /* スクリーン切り替え */
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* ホーム画面 */
+  .home-content { padding: 0 20px 24px; }
+
+  .today-card {
+    background: linear-gradient(135deg, #1e2d4f, #1a2a4a);
+    border: 1px solid rgba(79,142,247,0.2);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  .today-card::before {
+    content: '';
+    position: absolute;
+    top: -30px; right: -30px;
+    width: 120px; height: 120px;
+    background: radial-gradient(circle, rgba(79,142,247,0.15), transparent 70%);
+    border-radius: 50%;
+  }
+  .today-label { font-size: 11px; color: var(--accent); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 8px; }
+  .today-progress { display: flex; align-items: baseline; gap: 6px; margin-bottom: 12px; }
+  .today-progress .num { font-size: 36px; font-weight: 700; font-family: 'DM Mono', monospace; color: var(--accent); }
+  .today-progress .denom { font-size: 18px; color: var(--muted); font-family: 'DM Mono', monospace; }
+  .progress-track { height: 4px; background: rgba(255,255,255,0.08); border-radius: 2px; }
+  .progress-fill { height: 4px; background: var(--accent); border-radius: 2px; width: 40%; transition: width 0.6s; }
+
+  .subject-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .subject-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 16px;
+    cursor: pointer;
+    transition: transform 0.15s, border-color 0.15s;
+    position: relative;
+    overflow: hidden;
+  }
+  .subject-card:active { transform: scale(0.97); }
+  .subject-card.selected { border-color: var(--accent); }
+  .subject-icon { font-size: 20px; margin-bottom: 8px; }
+  .subject-name { font-size: 13px; font-weight: 500; margin-bottom: 4px; }
+  .subject-count { font-size: 11px; color: var(--muted); }
+  .subject-bar { height: 3px; background: rgba(255,255,255,0.06); border-radius: 2px; margin-top: 10px; }
+  .subject-bar-fill { height: 3px; border-radius: 2px; }
+  .s-theory .subject-bar-fill { background: var(--accent); width: 62%; }
+  .s-power .subject-bar-fill { background: var(--accent2); width: 45%; }
+  .s-machine .subject-bar-fill { background: var(--warn); width: 30%; }
+  .s-law .subject-bar-fill { background: #c084fc; width: 75%; }
+
+  .section-label {
+    font-size: 11px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .start-btn {
+    width: 100%;
+    padding: 16px;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-size: 15px;
+    font-weight: 700;
+    font-family: 'Noto Sans JP', sans-serif;
+    cursor: pointer;
+    letter-spacing: 0.3px;
+    transition: opacity 0.15s;
+  }
+  .start-btn:active { opacity: 0.85; }
+
+  /* クイズ画面 */
+  .quiz-content { padding: 0 20px 24px; }
+  .quiz-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .back-btn {
+    font-size: 13px; color: var(--muted); cursor: pointer;
+    background: none; border: none; font-family: inherit;
+    display: flex; align-items: center; gap: 4px;
+  }
+  .quiz-meta { font-size: 12px; color: var(--muted); font-family: 'DM Mono', monospace; }
+
+  .q-progress-track { height: 3px; background: rgba(255,255,255,0.06); border-radius: 2px; margin-bottom: 20px; }
+  .q-progress-fill { height: 3px; background: var(--accent); border-radius: 2px; transition: width 0.4s; }
+
+  .question-type-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 11px; padding: 4px 10px;
+    border-radius: 20px; margin-bottom: 12px;
+  }
+  .badge-4choice { background: rgba(79,142,247,0.15); color: var(--accent); border: 1px solid rgba(79,142,247,0.2); }
+  .badge-calc { background: rgba(247,201,79,0.15); color: var(--warn); border: 1px solid rgba(247,201,79,0.2); }
+
+  .question-text {
+    font-size: 14px;
+    line-height: 1.8;
+    color: var(--text);
+    margin-bottom: 20px;
+    background: var(--surface2);
+    border-radius: var(--radius-sm);
+    padding: 16px;
+    border: 1px solid var(--border);
+  }
+  .formula-block {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    background: rgba(79,142,247,0.08);
+    border: 1px solid rgba(79,142,247,0.15);
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin: 10px 0 0;
+    color: var(--accent);
+    line-height: 1.6;
+  }
+
+  .choices-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+  .choice {
+    padding: 14px 16px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .choice:active { transform: scale(0.98); }
+  .choice-letter {
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.06);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 500; flex-shrink: 0;
+    font-family: 'DM Mono', monospace;
+  }
+  .choice.correct { border-color: var(--accent2); background: rgba(125,212,168,0.08); }
+  .choice.correct .choice-letter { background: var(--accent2); color: #0f1117; }
+  .choice.wrong { border-color: var(--danger); background: rgba(247,111,111,0.08); }
+  .choice.wrong .choice-letter { background: var(--danger); color: #0f1117; }
+
+  /* ステップ計算問題 */
+  .step-container { margin-bottom: 16px; }
+  .step-label { font-size: 11px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 10px; }
+  .step-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+    margin-bottom: 10px;
+  }
+  .step-header { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .step-num {
+    width: 20px; height: 20px;
+    border-radius: 50%; background: var(--accent);
+    color: #fff; font-size: 11px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .step-title { font-size: 12px; font-weight: 500; color: var(--accent); }
+  .step-body { font-size: 13px; line-height: 1.7; color: var(--text); }
+  .step-formula {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--warn);
+    margin-top: 6px;
+    padding: 6px 10px;
+    background: rgba(247,201,79,0.06);
+    border-radius: 6px;
+  }
+  .blank-choice {
+    display: inline-flex; gap: 6px; flex-wrap: wrap; margin-top: 8px;
+  }
+  .blank-btn {
+    padding: 6px 14px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: rgba(255,255,255,0.04);
+    color: var(--text);
+    font-size: 13px; font-family: 'DM Mono', monospace;
+    cursor: pointer;
+    transition: border-color 0.15s;
+  }
+  .blank-btn:hover { border-color: var(--accent); }
+  .blank-btn.selected-correct { border-color: var(--accent2); background: rgba(125,212,168,0.1); color: var(--accent2); }
+  .blank-btn.selected-wrong { border-color: var(--danger); background: rgba(247,111,111,0.08); color: var(--danger); }
+
+  .explanation-box {
+    background: rgba(79,142,247,0.06);
+    border: 1px solid rgba(79,142,247,0.15);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--muted);
+    display: none;
+    margin-bottom: 16px;
+  }
+  .explanation-box.show { display: block; }
+  .explanation-box strong { color: var(--accent); font-weight: 500; }
+
+  .next-btn {
+    width: 100%;
+    padding: 14px;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-size: 14px; font-weight: 700;
+    font-family: 'Noto Sans JP', sans-serif;
+    cursor: pointer;
+    display: none;
+    transition: opacity 0.15s;
+  }
+  .next-btn.show { display: block; }
+
+  /* 結果画面 */
+  .result-content { padding: 20px; text-align: center; }
+  .result-ring {
+    width: 100px; height: 100px;
+    border-radius: 50%;
+    background: conic-gradient(var(--accent) 0% 80%, rgba(255,255,255,0.06) 80%);
+    display: flex; align-items: center; justify-content: center;
+    margin: 24px auto;
+    position: relative;
+  }
+  .result-ring-inner {
+    width: 76px; height: 76px;
+    border-radius: 50%;
+    background: var(--surface);
+    display: flex; align-items: center; justify-content: center;
+    flex-direction: column;
+  }
+  .result-pct { font-size: 22px; font-weight: 700; font-family: 'DM Mono', monospace; color: var(--accent); }
+  .result-sub { font-size: 10px; color: var(--muted); }
+  .result-title { font-size: 18px; font-weight: 700; margin-bottom: 6px; }
+  .result-desc { font-size: 13px; color: var(--muted); line-height: 1.7; margin-bottom: 24px; }
+  .stat-row { display: flex; gap: 10px; margin-bottom: 24px; }
+  .stat-box {
+    flex: 1; background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 14px;
+    text-align: center;
+  }
+  .stat-val { font-size: 22px; font-weight: 700; font-family: 'DM Mono', monospace; margin-bottom: 2px; }
+  .stat-lbl { font-size: 11px; color: var(--muted); }
+  .retry-btn {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid var(--border);
+    background: none;
+    color: var(--text);
+    border-radius: var(--radius-sm);
+    font-size: 14px; font-family: 'Noto Sans JP', sans-serif;
+    cursor: pointer; margin-bottom: 10px;
+  }
+  .home-btn {
+    width: 100%;
+    padding: 14px;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-size: 14px; font-weight: 700;
+    font-family: 'Noto Sans JP', sans-serif;
+    cursor: pointer;
+  }
+
+  /* ボトムナビ */
+  .bottom-nav {
+    position: sticky; bottom: 0;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    display: flex;
+    padding: 10px 0 20px;
+  }
+  .nav-item {
+    flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px;
+    font-size: 10px; color: var(--muted); cursor: pointer;
+    transition: color 0.15s;
+  }
+  .nav-item.active { color: var(--accent); }
+  .nav-icon { font-size: 20px; }
+</style>
+</head>
+<body>
+
+<div class="phone-frame">
+  <!-- ステータスバー -->
+  <div class="statusbar">
+    <span>9:41</span>
+    <span>●●● 100%</span>
+  </div>
+
+  <!-- ヘッダー -->
+  <div class="app-header">
+    <div>
+      <div class="title">電験三種</div>
+      <div class="subtitle">理論科目 · 学習中</div>
+    </div>
+    <div class="streak-badge">🔥 7日連続</div>
+  </div>
+
+  <!-- ホーム画面 -->
+  <div id="screen-home" class="screen active">
+    <div class="home-content">
+      <div class="today-card">
+        <div class="today-label">TODAY'S PROGRESS</div>
+        <div class="today-progress">
+          <span class="num">4</span>
+          <span class="denom">/ 10問</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill"></div>
+        </div>
+      </div>
+
+      <div class="section-label" style="margin-bottom:12px;">科目を選ぶ</div>
+      <div class="subject-grid">
+        <div class="subject-card s-theory selected" onclick="selectSubject(this,'理論')">
+          <div class="subject-icon">⚡</div>
+          <div class="subject-name">理論</div>
+          <div class="subject-count">正答率 62%</div>
+          <div class="subject-bar"><div class="subject-bar-fill"></div></div>
+        </div>
+        <div class="subject-card s-power" onclick="selectSubject(this,'電力')">
+          <div class="subject-icon">🔌</div>
+          <div class="subject-name">電力</div>
+          <div class="subject-count">正答率 45%</div>
+          <div class="subject-bar"><div class="subject-bar-fill"></div></div>
+        </div>
+        <div class="subject-card s-machine" onclick="selectSubject(this,'機械')">
+          <div class="subject-icon">⚙️</div>
+          <div class="subject-name">機械</div>
+          <div class="subject-count">正答率 30%</div>
+          <div class="subject-bar"><div class="subject-bar-fill"></div></div>
+        </div>
+        <div class="subject-card s-law" onclick="selectSubject(this,'法規')">
+          <div class="subject-icon">📋</div>
+          <div class="subject-name">法規</div>
+          <div class="subject-count">正答率 75%</div>
+          <div class="subject-bar"><div class="subject-bar-fill"></div></div>
+        </div>
+      </div>
+
+      <div class="section-label">モードを選ぶ</div>
+      <div style="display:flex; gap:10px; margin-bottom:20px;">
+        <div style="flex:1; background:var(--surface2); border:1px solid var(--accent); border-radius:var(--radius-sm); padding:12px; text-align:center; cursor:pointer;">
+          <div style="font-size:18px; margin-bottom:4px;">📝</div>
+          <div style="font-size:12px; font-weight:500;">一問一答</div>
+          <div style="font-size:10px; color:var(--muted); margin-top:2px;">知識を定着</div>
+        </div>
+        <div style="flex:1; background:var(--surface2); border:1px solid var(--border); border-radius:var(--radius-sm); padding:12px; text-align:center; cursor:pointer;" onclick="goToCalc()">
+          <div style="font-size:18px; margin-bottom:4px;">🧮</div>
+          <div style="font-size:12px; font-weight:500;">計算ステップ</div>
+          <div style="font-size:10px; color:var(--warn); margin-top:2px;">NEW</div>
+        </div>
+        <div style="flex:1; background:var(--surface2); border:1px solid var(--border); border-radius:var(--radius-sm); padding:12px; text-align:center; cursor:pointer;">
+          <div style="font-size:18px; margin-bottom:4px;">📊</div>
+          <div style="font-size:12px; font-weight:500;">模擬試験</div>
+          <div style="font-size:10px; color:var(--muted); margin-top:2px;">105分</div>
+        </div>
+      </div>
+
+      <button class="start-btn" onclick="goToQuiz()">学習をはじめる →</button>
+    </div>
+  </div>
+
+  <!-- クイズ画面（4択） -->
+  <div id="screen-quiz" class="screen">
+    <div class="quiz-content">
+      <div class="quiz-top">
+        <button class="back-btn" onclick="goHome()">← 戻る</button>
+        <span class="quiz-meta">1 / 3問</span>
+      </div>
+      <div class="q-progress-track">
+        <div class="q-progress-fill" style="width:33%"></div>
+      </div>
+      <div>
+        <span class="question-type-badge badge-4choice">4択問題</span>
+      </div>
+      <div class="question-text">
+        導体の抵抗に関する記述として、正しいものはどれか。
+      </div>
+      <div class="choices-list" id="choices-4">
+        <div class="choice" onclick="answer4(this,0)"><span class="choice-letter">A</span>抵抗は導体の長さに反比例する</div>
+        <div class="choice" onclick="answer4(this,1)"><span class="choice-letter">B</span>抵抗は導体の断面積に比例する</div>
+        <div class="choice" onclick="answer4(this,2)"><span class="choice-letter">C</span>抵抗は導体の長さに比例し、断面積に反比例する</div>
+        <div class="choice" onclick="answer4(this,3)"><span class="choice-letter">D</span>抵抗は温度に関係なく一定である</div>
+      </div>
+      <div class="explanation-box" id="exp-4">
+        <strong>正解：C</strong><br>
+        抵抗 R = ρL/A（ρ：抵抗率、L：長さ、A：断面積）。長さに比例し、断面積に反比例します。温度が上がると抵抗率が変化するため、温度依存性もあります。
+      </div>
+      <button class="next-btn" id="next-4" onclick="goToCalc()">次の問題（計算） →</button>
+    </div>
+  </div>
+
+  <!-- クイズ画面（計算ステップ） -->
+  <div id="screen-calc" class="screen">
+    <div class="quiz-content">
+      <div class="quiz-top">
+        <button class="back-btn" onclick="goHome()">← 戻る</button>
+        <span class="quiz-meta">2 / 3問</span>
+      </div>
+      <div class="q-progress-track">
+        <div class="q-progress-fill" style="width:66%"></div>
+      </div>
+      <div>
+        <span class="question-type-badge badge-calc">🧮 計算ステップ</span>
+      </div>
+      <div class="question-text">
+        抵抗率 ρ = 1.7×10⁻⁸ Ω·m の銅線がある。断面積 2mm²、長さ 100m のとき、この導体の抵抗値 [Ω] を求めよ。
+        <div class="formula-block">R = ρL / A</div>
+      </div>
+
+      <div class="step-container">
+        <div class="step-label">解き方のステップ</div>
+        <div class="step-card">
+          <div class="step-header">
+            <div class="step-num">1</div>
+            <div class="step-title">単位を揃える</div>
+          </div>
+          <div class="step-body">
+            断面積を m² に変換する。
+            <div class="step-formula">A = 2 mm² = 2 × 10⁻⁶ m²</div>
+          </div>
+        </div>
+        <div class="step-card">
+          <div class="step-header">
+            <div class="step-num">2</div>
+            <div class="step-title">公式に代入する</div>
+          </div>
+          <div class="step-body">
+            R = ρL / A に数値を代入する。
+            <div class="step-formula">R = (1.7×10⁻⁸ × 100) / (2×10⁻⁶)</div>
+          </div>
+        </div>
+        <div class="step-card">
+          <div class="step-header">
+            <div class="step-num">3</div>
+            <div class="step-title">答えを選ぶ</div>
+          </div>
+          <div class="step-body">
+            計算結果として正しい値はどれか？
+            <div class="blank-choice">
+              <button class="blank-btn" onclick="answerCalc(this,'0.5')">0.5 Ω</button>
+              <button class="blank-btn" onclick="answerCalc(this,'0.85')">0.85 Ω</button>
+              <button class="blank-btn" onclick="answerCalc(this,'1.7')">1.7 Ω</button>
+              <button class="blank-btn" onclick="answerCalc(this,'8.5')">8.5 Ω</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="explanation-box" id="exp-calc">
+        <strong>正解：0.85 Ω</strong><br>
+        R = (1.7×10⁻⁸ × 100) / (2×10⁻⁶) = 1.7×10⁻⁶ / 2×10⁻⁶ = 0.85 Ω<br>
+        単位変換を忘れずに。mm² → m² は × 10⁻⁶ です。
+      </div>
+      <button class="next-btn" id="next-calc" onclick="goToResult()">結果を見る →</button>
+    </div>
+  </div>
+
+  <!-- 結果画面 -->
+  <div id="screen-result" class="screen">
+    <div class="result-content">
+      <div class="result-ring">
+        <div class="result-ring-inner">
+          <div class="result-pct">80%</div>
+          <div class="result-sub">正答率</div>
+        </div>
+      </div>
+      <div class="result-title">よくできました！</div>
+      <div class="result-desc">計算問題もしっかり解けています。<br>断面積の単位変換を意識しましょう。</div>
+      <div class="stat-row">
+        <div class="stat-box">
+          <div class="stat-val" style="color:var(--accent2)">4</div>
+          <div class="stat-lbl">正解</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" style="color:var(--danger)">1</div>
+          <div class="stat-lbl">不正解</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" style="color:var(--muted)">2:34</div>
+          <div class="stat-lbl">所要時間</div>
+        </div>
+      </div>
+      <button class="retry-btn" onclick="goToQuiz()">もう一度挑戦</button>
+      <button class="home-btn" onclick="goHome()">ホームに戻る</button>
+    </div>
+  </div>
+
+  <!-- ボトムナビ -->
+  <div class="bottom-nav">
+    <div class="nav-item active" onclick="goHome()">
+      <span class="nav-icon">🏠</span>
+      <span>ホーム</span>
+    </div>
+    <div class="nav-item">
+      <span class="nav-icon">📈</span>
+      <span>進捗</span>
+    </div>
+    <div class="nav-item">
+      <span class="nav-icon">📚</span>
+      <span>復習</span>
+    </div>
+    <div class="nav-item">
+      <span class="nav-icon">⚙️</span>
+      <span>設定</span>
+    </div>
+  </div>
+</div>
+
+<script>
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+function goHome() { showScreen('screen-home'); }
+function goToQuiz() { showScreen('screen-quiz'); }
+function goToCalc() { showScreen('screen-calc'); }
+function goToResult() { showScreen('screen-result'); }
+
+function selectSubject(el, name) {
+  document.querySelectorAll('.subject-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+function answer4(el, idx) {
+  if (document.querySelector('.choice.correct')) return;
+  const choices = document.querySelectorAll('#choices-4 .choice');
+  choices.forEach(c => c.style.pointerEvents = 'none');
+  if (idx === 2) {
+    el.classList.add('correct');
+  } else {
+    el.classList.add('wrong');
+    choices[2].classList.add('correct');
+  }
+  document.getElementById('exp-4').classList.add('show');
+  document.getElementById('next-4').classList.add('show');
+}
+
+function answerCalc(el, val) {
+  if (document.querySelector('.blank-btn.selected-correct, .blank-btn.selected-wrong')) return;
+  document.querySelectorAll('.blank-btn').forEach(b => b.disabled = true);
+  if (val === '0.85') {
+    el.classList.add('selected-correct');
+  } else {
+    el.classList.add('selected-wrong');
+    document.querySelectorAll('.blank-btn').forEach(b => {
+      if (b.textContent.includes('0.85')) b.classList.add('selected-correct');
+    });
+  }
+  document.getElementById('exp-calc').classList.add('show');
+  document.getElementById('next-calc').classList.add('show');
+}
+</script>
+</body>
+</html>
